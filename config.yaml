@@ -1,0 +1,70 @@
+# HomeGuard Configuration
+
+system:
+  log_level: INFO
+  log_file: /var/log/homeguard/homeguard.log
+
+global:
+  max_concurrent_cameras: 4
+  temp_dir: /tmp/homeguard
+  cleanup_days: 30
+
+cameras:
+  - id: camera_001
+    name: Front Door
+    ip: 192.168.1.100
+    port: 8080
+    username: admin
+    password: admin123
+    onvif:
+      enabled: true
+      profile_s: true
+      ptz: true
+      event_subscription: true
+    polling:
+      enabled: false
+      fps: 5
+      motion_threshold: 30
+    detection:
+      person_confidence: 0.5
+      face_confidence: 0.7
+      min_face_size: 80
+    recording:
+      enabled: true
+      pre_buffer: 5
+      post_buffer: 10
+      output_dir: /var/lib/homeguard/recordings
+    face_capture:
+      enabled: true
+      output_dir: /var/lib/homeguard/faces
+      save_original: true
+
+  # Example: Camera without ONVIF Profile S (polling mode)
+  # - id: camera_002
+  #   name: Backyard
+  #   ip: 192.168.1.101
+  #   port: 8080
+  #   username: admin
+  #   password: admin123
+  #   onvif:
+  #     enabled: true
+  #     profile_s: false
+  #     ptz: false
+  #     event_subscription: false
+  #   polling:
+  #     enabled: true
+  #     fps: 5
+  #     motion_threshold: 30
+  #   detection:
+  #     person_confidence: 0.5
+  #     face_confidence: 0.7
+  #     min_face_size: 80
+  #   recording:
+  #     enabled: true
+  #     pre_buffer: 5
+  #     post_buffer: 10
+  #     output_dir: /var/lib/homeguard/recordings
+  #   face_capture:
+  #     enabled: true
+  #     output_dir: /var/lib/homeguard/faces
+  #     save_original: true
