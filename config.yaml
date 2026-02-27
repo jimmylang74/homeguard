@@ -9,9 +9,15 @@ global:
   temp_dir: /tmp/homeguard
   cleanup_days: 30
 
+# Camera type can be "ip" or "usb"
+# If camera_type is "ip", use ip/port/username/password
+# If camera_type is "usb", use usb.device_id
+
 cameras:
+  # Example: IP Camera
   - id: camera_001
     name: Front Door
+    camera_type: ip
     ip: 192.168.1.100
     port: 8080
     username: admin
@@ -39,32 +45,47 @@ cameras:
       output_dir: /var/lib/homeguard/faces
       save_original: true
 
-  # Example: Camera without ONVIF Profile S (polling mode)
-  # - id: camera_002
+  # Example: USB Camera
+  - id: camera_002
+    name: Living Room
+    camera_type: usb
+    usb:
+      device_id: 0  # /dev/video0
+      width: 1280
+      height: 720
+      fps: 30
+      auto_exposure: true
+      brightness: 128
+      contrast: 128
+    detection:
+      person_confidence: 0.5
+      face_confidence: 0.7
+      min_face_size: 80
+    recording:
+      enabled: true
+      pre_buffer: 5
+      post_buffer: 10
+      output_dir: /var/lib/homeguard/recordings
+    face_capture:
+      enabled: true
+      output_dir: /var/lib/homeguard/faces
+      save_original: true
+
+  # Example: USB Camera (second device)
+  # - id: camera_003
   #   name: Backyard
-  #   ip: 192.168.1.101
-  #   port: 8080
-  #   username: admin
-  #   password: admin123
-  #   onvif:
-  #     enabled: true
-  #     profile_s: false
-  #     ptz: false
-  #     event_subscription: false
-  #   polling:
-  #     enabled: true
-  #     fps: 5
-  #     motion_threshold: 30
+  #   camera_type: usb
+  #   usb:
+  #     device_id: 1  # /dev/video1
+  #     width: 1920
+  #     height: 1080
+  #     fps: 30
   #   detection:
   #     person_confidence: 0.5
   #     face_confidence: 0.7
-  #     min_face_size: 80
   #   recording:
   #     enabled: true
-  #     pre_buffer: 5
-  #     post_buffer: 10
   #     output_dir: /var/lib/homeguard/recordings
   #   face_capture:
   #     enabled: true
   #     output_dir: /var/lib/homeguard/faces
-  #     save_original: true

@@ -6,11 +6,25 @@ Loads and manages application configuration from YAML files.
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Literal
 
 import yaml
 from loguru import logger
 
+
+CameraType = Literal["ip", "usb"]
+
+
+@dataclass
+class USBCameraConfig:
+    """USB camera configuration."""
+    device_id: int = 0
+    width: int = 1280
+    height: int = 720
+    fps: int = 30
+    auto_exposure: bool = True
+    brightness: int = 128
+    contrast: int = 128
 
 @dataclass
 class ONVIFConfig:
@@ -59,10 +73,18 @@ class CameraConfig:
     """Individual camera configuration."""
     id: str
     name: str
-    ip: str
+    camera_type: CameraType = "ip"  # "ip" or "usb"
+    
+    # IP Camera settings
+    ip: str = "192.168.1.1"
     port: int = 8080
     username: str = "admin"
     password: str = "admin"
+    
+    # USB Camera settings
+    usb: Optional[USBCameraConfig] = field(default_factory=USBCameraConfig)
+    
+    # Common settings
     onvif: ONVIFConfig = field(default_factory=ONVIFConfig)
     polling: PollingConfig = field(default_factory=PollingConfig)
     detection: DetectionConfig = field(default_factory=DetectionConfig)
@@ -183,11 +205,38 @@ class ConfigManager:
                 output_dir=recording_data.get("output_dir", "/var/lib/homeguard/recordings")
             )
 
-            face_capture_data = cam_data.get("face_capture", {})
             face_capture = FaceCaptureConfig(
                 enabled=face_capture_data.get("enabled", True),
                 output_dir=face_capture_data.get("output_dir", "/var/lib/homeguard/faces"),
                 save_original=face_capture_data.get("save_original", True)
+            )
+            
+            # Parse USB camera config
+            usb_data = cam_data.get("usb", {})
+            usb = USBCameraConfig(
+                device_id=usb_data.get("device_id", 0),
+                width=usb_data.get("width", 1280),
+                height=usb_data.get("height", 720),
+                fps=usb_data.get("fps", 30),
+                auto_exposure=usb_data.get("auto_exposure", True),
+                brightness=usb_data.get("brightness", 128),
+                contrast=usb_data.get("contrast", 128)
+            )
+            
+            camera = CameraConfig(
+                id=cam_data.get("id", ""),
+                name=cam_data.get("name", ""),
+                camera_type=cam_data.get("camera_type", "ip"),
+                ip=cam_data.get("ip", "192.168.1.1"),
+                port=cam_data.get("port", 8080),
+                username=cam_data.get("username", "admin"),
+                password=cam_data.get("password", "admin"),
+                usb=usb,
+                onvif=onvif,
+                polling=polling,
+                detection=detection,
+                recording=recording,
+                face_capture=face_capture
             )
 
             camera = CameraConfig(
